@@ -977,11 +977,8 @@
     </main>
 
     <script>
-        document.addEventListener('click', function(e) {
-            const btn = e.target.closest('.alt-tab, .variant-btn');
+        function switchAlt(btn, panelId) {
             if (!btn) return;
-            e.preventDefault();
-
             const tabsContainer = btn.closest('.alt-tabs, .variant-tabs');
             const group = tabsContainer ? tabsContainer.parentElement : btn.closest('.alt-box, .variant-group');
             if (!group) return;
@@ -989,12 +986,8 @@
             const buttons = tabsContainer ? Array.from(tabsContainer.querySelectorAll('.alt-tab, .variant-btn')) : [];
             const panels = Array.from(group.children).filter(el => el.classList.contains('alt-panel') || el.classList.contains('variant-panel'));
 
-            let target = null;
-            const onclickAttr = btn.getAttribute('onclick') || '';
-            const match = onclickAttr.match(/['"]([^'"]+)['"]/);
-            if (match && document.getElementById(match[1])) {
-                target = document.getElementById(match[1]);
-            } else {
+            let target = panelId ? document.getElementById(panelId) : null;
+            if (!target) {
                 const idx = buttons.indexOf(btn);
                 if (idx >= 0 && panels[idx]) target = panels[idx];
             }
@@ -1004,10 +997,10 @@
             panels.forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
             target.classList.add('active');
-        });
+        }
 
-        window.switchAlt = function(btn) { btn.click(); };
-        window.switchVariant = window.switchAlt;
+        window.switchAlt = switchAlt;
+        window.switchVariant = switchAlt;
 
         let fontSizeRem = 1.35;
         function setFontSize(val) {
