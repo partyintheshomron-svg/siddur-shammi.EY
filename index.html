@@ -975,74 +975,89 @@
         </div>
     </main>
 
-    <script>
-        function switchAlt(btn, panelId) {
-            const group = btn.closest('.alt-box, .variant-group');
-            if (!group) return;
+<script>
+        (function () {
+            function switchAlt(btn, panelId) {
+                const group = btn.closest('.alt-box, .variant-group');
+                if (!group) return;
 
-            group.querySelectorAll('.alt-tab, .variant-btn').forEach(b => b.classList.remove('active'));
-            group.querySelectorAll('.alt-panel, .variant-panel').forEach(p => p.classList.remove('active'));
+                group.querySelectorAll('.alt-tab, .variant-btn').forEach(b => b.classList.remove('active'));
+                group.querySelectorAll('.alt-panel, .variant-panel').forEach(p => p.classList.remove('active'));
 
-            btn.classList.add('active');
-            const target = group.querySelector('#' + CSS.escape(panelId));
-            if (target) target.classList.add('active');
-        }
+                btn.classList.add('active');
+                const selector = '#' + (window.CSS && CSS.escape ? CSS.escape(panelId) : panelId);
+                const target = group.querySelector(selector) || document.getElementById(panelId);
+                if (target) target.classList.add('active');
+            }
 
-        const switchVariant = switchAlt;
+            window.switchAlt = switchAlt;
+            window.switchVariant = switchAlt;
 
-        let fontSizeRem = 1.35;
-        const setFontSize = (val) => {
-            fontSizeRem = Math.max(1.0, Math.min(2.2, Number(val.toFixed(2))));
-            document.documentElement.style.setProperty('--siddur-font-size', fontSizeRem + 'rem');
-        };
-        document.getElementById('btn-font-inc')?.addEventListener('click', () => setFontSize(fontSizeRem + 0.1));
-        document.getElementById('btn-font-dec')?.addEventListener('click', () => setFontSize(fontSizeRem - 0.1));
-
-        const btnOptional = document.getElementById('btn-toggle-optional');
-        btnOptional?.addEventListener('click', () => {
-            const hidden = document.body.classList.toggle('hide-optional');
-            btnOptional.classList.toggle('active', !hidden);
-        });
-
-        const btnCantillation = document.getElementById('btn-toggle-cantillation');
-        const contentEl = document.getElementById('siddur-content');
-        let cantillationEnabled = true;
-
-        function stripCantillationFromTextNodes(root) {
-            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-            const nodes = [];
-            let node;
-            while ((node = walker.nextNode())) nodes.push(node);
-            nodes.forEach(textNode => {
-                if (typeof textNode._origText !== 'string') {
-                    textNode._origText = textNode.nodeValue;
+            document.addEventListener('click', (e) => {
+                const tab = e.target.closest('.alt-tab, .variant-btn');
+                if (!tab) return;
+                const onclickAttr = tab.getAttribute('onclick') || '';
+                const match = onclickAttr.match(/switchAlt\(\s*this\s*,\s*['"]([^'"]+)['"]\s*\)/);
+                if (match) {
+                    e.preventDefault();
+                    switchAlt(tab, match[1]);
                 }
-                textNode.nodeValue = textNode._origText.replace(/[\u0591-\u05AF]/g, '');
             });
-        }
 
-        function restoreCantillationToTextNodes(root) {
-            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-            let node;
-            while ((node = walker.nextNode())) {
-                if (typeof node._origText === 'string') {
-                    node.nodeValue = node._origText;
+            let fontSizeRem = 1.35;
+            const setFontSize = (val) => {
+                fontSizeRem = Math.max(1.0, Math.min(2.2, Number(val.toFixed(2))));
+                document.documentElement.style.setProperty('--siddur-font-size', fontSizeRem + 'rem');
+            };
+            document.getElementById('btn-font-inc')?.addEventListener('click', () => setFontSize(fontSizeRem + 0.1));
+            document.getElementById('btn-font-dec')?.addEventListener('click', () => setFontSize(fontSizeRem - 0.1));
+
+            const btnOptional = document.getElementById('btn-toggle-optional');
+            btnOptional?.addEventListener('click', () => {
+                const hidden = document.body.classList.toggle('hide-optional');
+                btnOptional.classList.toggle('active', !hidden);
+            });
+
+            const btnCantillation = document.getElementById('btn-toggle-cantillation');
+            const contentEl = document.getElementById('siddur-content');
+            let cantillationEnabled = true;
+
+            function stripCantillationFromTextNodes(root) {
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                const nodes = [];
+                let node;
+                while ((node = walker.nextNode())) nodes.push(node);
+                nodes.forEach(textNode => {
+                    if (typeof textNode._origText !== 'string') {
+                        textNode._origText = textNode.nodeValue;
+                    }
+                    textNode.nodeValue = textNode._origText.replace(/[\u0591-\u05AF]/g, '');
+                });
+            }
+
+            function restoreCantillationToTextNodes(root) {
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) {
+                    if (typeof node._origText === 'string') {
+                        node.nodeValue = node._origText;
+                    }
                 }
             }
-        }
 
-        btnCantillation?.addEventListener('click', () => {
-            if (!contentEl) return;
-            if (cantillationEnabled) {
-                stripCantillationFromTextNodes(contentEl);
-                cantillationEnabled = false;
-                btnCantillation.classList.remove('active');
-            } else {
-                restoreCantillationToTextNodes(contentEl);
-                cantillationEnabled = true;
-                btnCantillation.classList.add('active');
-            }
-        });
+            btnCantillation?.addEventListener('click', () => {
+                if (!contentEl) return;
+                if (cantillationEnabled) {
+                    stripCantillationFromTextNodes(contentEl);
+                    cantillationEnabled = false;
+                    btnCantillation.classList.remove('active');
+                } else {
+                    restoreCantillationToTextNodes(contentEl);
+                    cantillationEnabled = true;
+                    btnCantillation.classList.add('active');
+                }
+            });
+        })();
     </script>
 </body>
 </html>
