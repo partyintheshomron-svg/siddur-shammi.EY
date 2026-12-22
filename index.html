@@ -972,7 +972,7 @@
         </div>
     </main>
 
-    <script>
+  <script>
         function switchAlt(btn, panelId) {
             const group = btn.closest('.alt-box, .variant-group');
             if (!group) return;
@@ -1010,12 +1010,13 @@
             const nodes = [];
             let node;
             while ((node = walker.nextNode())) nodes.push(node);
-nodes.forEach(textNode => {
+            nodes.forEach(textNode => {
                 if (typeof textNode._origText !== 'string') {
                     textNode._origText = textNode.nodeValue;
                 }
                 textNode.nodeValue = textNode._origText.replace(/[\u0591-\u05AF]/g, '');
             });
+        }
 
         function restoreCantillationToTextNodes(root) {
             const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
