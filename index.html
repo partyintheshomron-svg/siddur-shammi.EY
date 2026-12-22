@@ -292,10 +292,7 @@
                     <button id="btn-toggle-optional" type="button" class="tool-btn active" title="הצג או הסתר קטעים בסוגריים מרובעים">
                         תוספות [ ]
                     </button>
-                    <button id="btn-toggle-cantillation" type="button" class="tool-btn active" title="הצג או הסתר טעמי מקרא">
-                        טעמים
-                    </button>
-                </div>
+                   </div>
             </div>
 
             <nav class="flex items-center gap-1.5 overflow-x-auto pb-1" aria-label="תוכן עניינים">
@@ -977,32 +974,29 @@
     </main>
 
     <script>
-        function switchAlt(btn, panelId) {
-            if (!btn) return;
-            const tabsContainer = btn.closest('.alt-tabs, .variant-tabs');
-            const group = tabsContainer ? tabsContainer.parentElement : btn.closest('.alt-box, .variant-group');
-            if (!group) return;
 
-            const buttons = tabsContainer ? Array.from(tabsContainer.querySelectorAll('.alt-tab, .variant-btn')) : [];
-            const panels = Array.from(group.children).filter(el => el.classList.contains('alt-panel') || el.classList.contains('variant-panel'));
+window.switchAlt = function(btn, targetId) {
+    const group = btn.closest('.alt-box, .variant-group');
+    if (!group) return;
 
-            let target = panelId ? document.getElementById(panelId) : null;
-            if (!target) {
-                const idx = buttons.indexOf(btn);
-                if (idx >= 0 && panels[idx]) target = panels[idx];
-            }
+    const target = document.getElementById(targetId);
+    if (!target || !group.contains(target)) return;
 
-            if (!target) return;
-            buttons.forEach(b => b.classList.remove('active'));
-            panels.forEach(p => p.classList.remove('active'));
-            btn.classList.add('active');
-            target.classList.add('active');
-        }
+    group.querySelectorAll('.alt-tab, .variant-btn').forEach(button => {
+        button.classList.remove('active');
+    });
 
-        window.switchAlt = switchAlt;
-        window.switchVariant = switchAlt;
+    group.querySelectorAll('.alt-panel, .variant-panel').forEach(panel => {
+        panel.classList.remove('active');
+    });
 
-        let fontSizeRem = 1.35;
+    btn.classList.add('active');
+    target.classList.add('active');
+};
+
+window.switchVariant = window.switchAlt;
+
+ let fontSizeRem = 1.35;
         function setFontSize(val) {
             fontSizeRem = Math.max(1.0, Math.min(2.2, Number(val.toFixed(2))));
             document.documentElement.style.setProperty('--siddur-font-size', fontSizeRem + 'rem');
@@ -1014,22 +1008,6 @@
         btnOptional?.addEventListener('click', () => {
             const hidden = document.body.classList.toggle('hide-optional');
             btnOptional.classList.toggle('active', !hidden);
-        });
-
-        const btnCantillation = document.getElementById('btn-toggle-cantillation');
-        const contentEl = document.getElementById('siddur-content');
-        let cantillationEnabled = true;
-
-        btnCantillation?.addEventListener('click', () => {
-            if (!contentEl) return;
-            const walker = document.createTreeWalker(contentEl, NodeFilter.SHOW_TEXT);
-            let node;
-            while ((node = walker.nextNode())) {
-                if (typeof node._origText !== 'string') node._origText = node.nodeValue;
-                node.nodeValue = cantillationEnabled ? node._origText.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, '') : node._origText;
-            }
-            cantillationEnabled = !cantillationEnabled;
-            btnCantillation.classList.toggle('active', cantillationEnabled);
         });
     </script>
 </body>
