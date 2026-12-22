@@ -975,16 +975,34 @@
   </div>
     </main>
     <script>
+        // מונע התנהגות ברירת מחדל של כפתורים ומתקן קינון של תיבות נוסח
+        document.querySelectorAll('.alt-tab, .variant-btn').forEach(btn => {
+            if (!btn.hasAttribute('type')) btn.setAttribute('type', 'button');
+        });
+
         function switchAlt(btn, panelId) {
-            const group = btn.closest('.alt-box, .variant-group');
+            const target = document.getElementById(panelId);
+            if (!target) return;
+
+            // איתור מיכל הטאבים והפאנלים הישיר של אותו מקטע בלבד (מונע התנגשות בקינון)
+            const tabsContainer = btn.closest('.alt-tabs, .variant-tabs');
+            const group = tabsContainer ? tabsContainer.parentElement : btn.closest('.alt-box, .variant-group');
             if (!group) return;
 
-            group.querySelectorAll('.alt-tab, .variant-btn').forEach(b => b.classList.remove('active'));
-            group.querySelectorAll('.alt-panel, .variant-panel').forEach(p => p.classList.remove('active'));
+            // כיבוי רק של הכפתורים באותה שורת טאבים
+            if (tabsContainer) {
+                tabsContainer.querySelectorAll('.alt-tab, .variant-btn').forEach(b => b.classList.remove('active'));
+            }
+
+            // הסתרת רק הפאנלים השייכים ישירות לאותה קבוצה (ולא פאנלים פנימיים מקוננים)
+            Array.from(group.children).forEach(child => {
+                if (child.classList.contains('alt-panel') || child.classList.contains('variant-panel')) {
+                    child.classList.remove('active');
+                }
+            });
 
             btn.classList.add('active');
-            const target = group.querySelector('#' + CSS.escape(panelId)) || document.getElementById(panelId);
-            if (target) target.classList.add('active');
+            target.classList.add('active');
         }
 
         window.switchAlt = switchAlt;
@@ -1017,7 +1035,7 @@
                 if (typeof textNode._origText !== 'string') {
                     textNode._origText = textNode.nodeValue;
                 }
-textNode.nodeValue = textNode._origText.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, '');
+                textNode.nodeValue = textNode._origText.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, '');
             });
         }
 
@@ -1046,3 +1064,4 @@ textNode.nodeValue = textNode._origText.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, 
     </script>
 </body>
 </html>
+
