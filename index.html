@@ -977,23 +977,18 @@
     </main>
 
     <script>
-        document.querySelectorAll('.alt-tab, .variant-btn').forEach(btn => {
-            if (!btn.hasAttribute('type')) btn.setAttribute('type', 'button');
-        });
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.alt-tab, .variant-btn');
+            if (!btn) return;
+            e.preventDefault();
 
-        function activateTabButton(btn) {
             const tabsContainer = btn.closest('.alt-tabs, .variant-tabs');
             const group = tabsContainer ? tabsContainer.parentElement : btn.closest('.alt-box, .variant-group');
             if (!group) return;
 
-            const buttons = tabsContainer
-                ? Array.from(tabsContainer.querySelectorAll('.alt-tab, .variant-btn'))
-                : [];
-            const panels = Array.from(group.children).filter(
-                child => child.classList.contains('alt-panel') || child.classList.contains('variant-panel')
-            );
+            const buttons = tabsContainer ? Array.from(tabsContainer.querySelectorAll('.alt-tab, .variant-btn')) : [];
+            const panels = Array.from(group.children).filter(el => el.classList.contains('alt-panel') || el.classList.contains('variant-panel'));
 
-            // ניסיון איתור לפי מזהה, ואם נחסם — התאמה לפי מיקום הכפתור (ראשון, שני, שלישי)
             let target = null;
             const onclickAttr = btn.getAttribute('onclick') || '';
             const match = onclickAttr.match(/['"]([^'"]+)['"]/);
@@ -1005,24 +1000,13 @@
             }
 
             if (!target) return;
-
             buttons.forEach(b => b.classList.remove('active'));
             panels.forEach(p => p.classList.remove('active'));
-
             btn.classList.add('active');
             target.classList.add('active');
-        }
-
-        // האזנה גלובלית ללחיצות (עובדת גם אם onclick נחסם בדפדפן או באתר)
-        document.addEventListener('click', (e) => {
-            const btn = e.target.closest('.alt-tab, .variant-btn');
-            if (btn) {
-                e.preventDefault();
-                activateTabButton(btn);
-            }
         });
 
-        window.switchAlt = function(btn) { activateTabButton(btn); };
+        window.switchAlt = function(btn) { btn.click(); };
         window.switchVariant = window.switchAlt;
 
         let fontSizeRem = 1.35;
@@ -1043,45 +1027,21 @@
         const contentEl = document.getElementById('siddur-content');
         let cantillationEnabled = true;
 
-        function stripCantillationFromTextNodes(root) {
-            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-            const nodes = [];
-            let node;
-            while ((node = walker.nextNode())) nodes.push(node);
-            nodes.forEach(textNode => {
-                if (typeof textNode._origText !== 'string') {
-                    textNode._origText = textNode.nodeValue;
-                }
-                textNode.nodeValue = textNode._origText.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, '');
-            });
-        }
-
-        function restoreCantillationToTextNodes(root) {
-            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-            let node;
-            while ((node = walker.nextNode())) {
-                if (typeof node._origText === 'string') {
-                    node.nodeValue = node._origText;
-                }
-            }
-        }
-
         btnCantillation?.addEventListener('click', () => {
             if (!contentEl) return;
-            if (cantillationEnabled) {
-                stripCantillationFromTextNodes(contentEl);
-                cantillationEnabled = false;
-                btnCantillation.classList.remove('active');
-            } else {
-                restoreCantillationToTextNodes(contentEl);
-                cantillationEnabled = true;
-                btnCantillation.classList.add('active');
+            const walker = document.createTreeWalker(contentEl, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                if (typeof node._origText !== 'string') node._origText = node.nodeValue;
+                node.nodeValue = cantillationEnabled ? node._origText.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, '') : node._origText;
             }
+            cantillationEnabled = !cantillationEnabled;
+            btnCantillation.classList.toggle('active', cantillationEnabled);
         });
     </script>
-
 </body>
 </html>
+
 
 
 </body>
